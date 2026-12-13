@@ -1,5 +1,6 @@
 import { normalizePath, TFile } from "obsidian";
 import type PomodoroPlugin from "../main";
+import type { PomRow } from "./history";
 import { ensureFolder, num } from "./utils";
 
 export interface Book {
@@ -8,6 +9,7 @@ export interface Book {
 	start: number;
 	end: number | null;
 	group: string; // دسته‌بندی
+	onDesk: boolean; // میز مطالعه
 }
 
 export interface NewBookData {
@@ -31,22 +33,43 @@ function bookFiles(plugin: PomodoroPlugin): TFile[] {
 	});
 }
 
-/** کتاب‌های روی «میز مطالعه» از MetadataCache (بدون خواندن فایل‌ها) */
-export function listBooks(plugin: PomodoroPlugin): Book[] {
+function toBook(plugin: PomodoroPlugin, f: TFile): Book | null {
 	const { app, settings: s } = plugin;
+	const fm = app.metadataCache.getFileCache(f)?.frontmatter;
+	if (!fm) return null;
+	return {
+		name: f.basename,
+		path: f.path,
+		start: num(fm[s.startField]) ?? 0,
+		end: num(fm[s.endField]),
+		group: fm[s.groupField] ? String(fm[s.groupField]).trim() : "",
+		onDesk: isTrue(fm[s.deskField]),
+	};
+}
+
+/** همه‌ی کتاب‌ها از MetadataCache (برای گزارش پیشرفت) */
+export function listAllBooks(plugin: PomodoroPlugin): Book[] {
 	const res: Book[] = [];
 	for (const f of bookFiles(plugin)) {
-		const fm = app.metadataCache.getFileCache(f)?.frontmatter;
-		if (!fm || !isTrue(fm[s.deskField])) continue;
-		res.push({
-			name: f.basename,
-			path: f.path,
-			start: num(fm[s.startField]) ?? 0,
-			end: num(fm[s.endField]),
-			group: fm[s.groupField] ? String(fm[s.groupField]).trim() : "",
-		});
+		const b = toBook(plugin, f);
+		if (b) res.push(b);
 	}
 	return res;
+}
+
+/** کتاب‌های روی «میز مطالعه» */
+export function listBooks(plugin: PomodoroPlugin): Book[] {
+	return listAllBooks(plugin).filter((b) => b.onDesk);
+}
+
+/**
+ * صفحه‌ی شروع پیشنهادی: آخرین صفحه‌ی پایانِ ثبت‌شده‌ی این کتاب تا همان روز (یا صفحه‌ی ابتدای کتاب).
+ * rows باید به ترتیب تاریخ مرتب باشد.
+ */
+export function nextStart(book: Book, rows: PomRow[], key: string): number {
+	let last: number | null = null;
+	for (const r of rows) if (r.name === book.name && r.key <= key && r.to != null) last = r.to;
+	return Math.max(book.start, last ?? book.start);
 }
 
 /** دسته‌بندی‌های موجود در همه‌ی کتاب‌ها (برای پیشنهاد در فرم افزودن کتاب) */

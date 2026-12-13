@@ -1,24 +1,20 @@
-import { MarkdownPostProcessorContext, MarkdownRenderChild } from "obsidian";
+import { MarkdownRenderChild } from "obsidian";
 import type PomodoroPlugin from "../main";
 import type { Tab } from "./stats";
 import { PomodoroForm } from "./ui/form";
 
 export const CODEBLOCK_ID = "pomodoro-logger";
+const TABS: Tab[] = ["log", "stats", "books", "streak", "timer"];
 
-/**
- * ثبت پردازشگر Code Block با شناسه‌ی `pomodoro-logger`.
- * بدون پارامتر: فرم کامل با تب‌ها. برای نمایش فقط یک بخش، داخل بلوک بنویس:
- *   tab: log | stats | streak
- */
+/** Code Block: ```pomodoro-logger  (اختیاری: tab: log | stats | books | streak | timer) */
 export function registerCodeBlock(plugin: PomodoroPlugin): void {
-	plugin.registerMarkdownCodeBlockProcessor(
-		CODEBLOCK_ID,
-		(source: string, el: HTMLElement, ctx: MarkdownPostProcessorContext) => {
-			ctx.addChild(new MarkdownRenderChild(el));
-			const m = source.match(/^\s*tab\s*:\s*(log|stats|streak)\s*$/m);
-			const only = m ? (m[1] as Tab) : null;
-			const form = new PomodoroForm(plugin, el.createDiv(), only);
-			void form.render();
-		}
-	);
+	plugin.registerMarkdownCodeBlockProcessor(CODEBLOCK_ID, (source, el, ctx) => {
+		const m = source.match(/tab\s*:\s*(\w+)/i);
+		const only = m && TABS.includes(m[1].toLowerCase() as Tab) ? (m[1].toLowerCase() as Tab) : null;
+		const child = new MarkdownRenderChild(el);
+		ctx.addChild(child);
+		const form = new PomodoroForm(plugin, el.createDiv(), only);
+		form.attach(child);
+		void form.render();
+	});
 }

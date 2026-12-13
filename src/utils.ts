@@ -1,4 +1,5 @@
-import { App } from "obsidian";
+import type { App } from "obsidian";
+import { getLang } from "./i18n";
 
 /** تبدیل ارقام فارسی و عربی به لاتین */
 export const toEn = (s: unknown): string =>
@@ -12,17 +13,21 @@ export const num = (v: unknown): number | null => {
 	return Number.isNaN(n) ? null : n;
 };
 
-/** نمایش عدد با ارقام فارسی */
-export const faNum = (n: number | string): string =>
-	String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+/** نمایش عدد با ارقام فارسی (فقط وقتی زبان رابط فارسی است) */
+export const nf = (n: number | string): string =>
+	getLang() === "fa" ? String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]) : String(n);
 
 export const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export const pad = (n: number): string => String(n).padStart(2, "0");
 
+export const clamp = (n: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, n));
+
 /** کلید تاریخ میلادی محلی به‌صورت YYYY-MM-DD */
-export const dateKey = (d: Date): string =>
-	`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const dateKey = (d: Date): string => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+/** ساعت و دقیقه‌ی محلی به‌صورت HH:MM */
+export const hhmm = (d: Date): string => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
 /** سال شمسی با ارقام لاتین (بدون وابستگی خارجی) */
 export function jalaliYear(d: Date): string {
@@ -44,6 +49,13 @@ export function addDays(d: Date, n: number): Date {
 	return x;
 }
 
+export function addMinutes(d: Date, n: number): Date {
+	return new Date(d.getTime() + n * 60000);
+}
+
+/** جابه‌جایی کلید تاریخ به اندازه‌ی n روز */
+export const addDaysKey = (key: string, n: number): string => dateKey(addDays(keyToDate(key), n));
+
 /** شروع هفته‌ی تاریخ داده‌شده؛ weekStart: ۶ = شنبه، ۰ = یکشنبه، ۱ = دوشنبه (مثل Date.getDay) */
 export function weekStartOf(d: Date, weekStart: number): Date {
 	return addDays(d, -((d.getDay() - weekStart + 7) % 7));
@@ -60,13 +72,25 @@ export function monthKey(d: Date, useJalali: boolean): string {
 	return `${get("year")}-${get("month")}`;
 }
 
-/** نمایش تاریخ برای کاربر (مثلاً «۵ آذر ۱۴۰۵») */
-export function fmtDate(d: Date, useJalali: boolean): string {
-	return new Intl.DateTimeFormat(useJalali ? "fa-IR-u-ca-persian" : "fa-IR-u-ca-gregory", {
+function localeTag(useJalali: boolean): string {
+	if (getLang() === "fa") return useJalali ? "fa-IR-u-ca-persian" : "fa-IR-u-ca-gregory";
+	return useJalali ? "en-US-u-ca-persian" : "en-US";
+}
+
+/** نمایش تاریخ برای کاربر (مثلاً «۵ آذر ۱۴۰۵»)؛ با withWeekday نام روز هفته هم می‌آید */
+export function fmtDate(d: Date, useJalali: boolean, withWeekday = false): string {
+	return new Intl.DateTimeFormat(localeTag(useJalali), {
+		weekday: withWeekday ? "long" : undefined,
 		year: "numeric",
 		month: "long",
 		day: "numeric",
 	}).format(d);
+}
+
+/** نام روز هفته؛ ۰ = یکشنبه … ۶ = شنبه */
+export function weekdayName(i: number, style: "long" | "short" = "long"): string {
+	const loc = getLang() === "fa" ? "fa-IR" : "en-US";
+	return new Intl.DateTimeFormat(loc, { weekday: style }).format(new Date(2023, 0, 1 + i, 12));
 }
 
 /** نام کتاب از مقدار فیلد (پشتیبانی از [[لینک|نام]] و مسیر) */
@@ -77,6 +101,15 @@ export const bookKey = (v: unknown): string =>
 		.split("/")
 		.pop()!
 		.replace(/\.md$/, "")
+		.trim();
+
+/** پاک‌سازی متن برای قرار گرفتن داخل فیلد درون‌خطی [نام:: مقدار] */
+export const sanitizeInline = (s: string): string =>
+	s
+		.replace(/[\r\n]+/g, " ")
+		.replace(/[[\]]/g, "")
+		.replace(/::/g, ":")
+		.replace(/\s+/g, " ")
 		.trim();
 
 /** ساخت پوشه‌ها به‌صورت تو در تو در صورت نبود */

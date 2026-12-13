@@ -9,6 +9,9 @@ export interface PomRow {
 	name: string;
 	from: number | null;
 	to: number | null;
+	dur: number | null; // دقیقه (null = مقدار پیش‌فرض تنظیمات)
+	time: string | null; // HH:MM
+	note: string | null;
 }
 
 interface CacheEntry {
@@ -31,13 +34,13 @@ export class HistoryService {
 		this.cache.delete(path);
 	}
 
-	/** پاک‌سازی کامل کش (مثلاً پس از تغییر تنظیمات) */
+	/** پاک‌سازی کامل کش (تنظیمات تغییر کرده یا کاربر «تازه‌سازی» را زده است) */
 	reset(): void {
 		this.cache.clear();
 	}
 
 	async rows(): Promise<PomRow[]> {
-		const { app, settings, fmt } = this.plugin;
+		const { app, settings } = this.plugin;
 		const prefix = normalizePath(settings.journalRoot).replace(/\/+$/, "") + "/";
 		const files = app.vault.getMarkdownFiles().filter((f) => f.path.startsWith(prefix));
 		const alive = new Set(files.map((f) => f.path));
@@ -45,14 +48,14 @@ export class HistoryService {
 
 		const out: PomRow[] = [];
 		for (const f of files) {
-			const rows = await this.fileRows(f, fmt);
+			const rows = await this.fileRows(f);
 			out.push(...rows);
 		}
 		out.sort((a, b) => (a.key === b.key ? a.i - b.i : a.key < b.key ? -1 : 1));
 		return out;
 	}
 
-	private async fileRows(f: TFile, fmt: PomodoroPlugin["fmt"]): Promise<PomRow[]> {
+	private async fileRows(f: TFile): Promise<PomRow[]> {
 		const hit = this.cache.get(f.path);
 		if (hit && hit.mtime === f.stat.mtime && hit.size === f.stat.size) return hit.rows;
 
@@ -61,12 +64,11 @@ export class HistoryService {
 		if (m) {
 			try {
 				const text = await this.plugin.app.vault.cachedRead(f);
-				text.split(/\r?\n/).forEach((ln, i) => {
-					const p = fmt.parse(ln);
-					if (p) rows.push({ key: m[0], path: f.path, i, name: p.book, from: p.from, to: p.to });
-				});
+				for (const { i, p } of this.plugin.fmt.parseDocument(text)) {
+					rows.push({ key: m[0], path: f.path, i, name: p.book, from: p.from, to: p.to, dur: p.dur, time: p.time, note: p.note });
+				}
 			} catch (e) {
-				console.error("PomodoroLogger: خواندن تاریخچه ناموفق بود:", f.path, e);
+				console.error("PomodoroLogger: failed to read history:", f.path, e);
 			}
 		}
 		this.cache.set(f.path, { mtime: f.stat.mtime, size: f.stat.size, rows });

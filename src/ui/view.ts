@@ -1,26 +1,23 @@
-import { debounce, ItemView, WorkspaceLeaf } from "obsidian";
+import { ItemView, WorkspaceLeaf } from "obsidian";
 import type PomodoroPlugin from "../../main";
 import { t } from "../i18n";
 import { PomodoroForm } from "./form";
 
 export const VIEW_TYPE = "pomodoro-study-logger-view";
+export const TAB_VIEW_TYPE = "pomodoro-study-logger-tab";
 
-/** نمای سایدبار ثبت پومودورو */
+/** نمای سایدبار */
 export class PomodoroView extends ItemView {
-	private form: PomodoroForm | null = null;
-
-	constructor(leaf: WorkspaceLeaf, private plugin: PomodoroPlugin) {
+	constructor(leaf: WorkspaceLeaf, protected plugin: PomodoroPlugin) {
 		super(leaf);
 	}
 
 	getViewType(): string {
 		return VIEW_TYPE;
 	}
-
 	getDisplayText(): string {
 		return t("sidebarTitle");
 	}
-
 	getIcon(): string {
 		return "timer";
 	}
@@ -28,23 +25,28 @@ export class PomodoroView extends ItemView {
 	async onOpen(): Promise<void> {
 		this.contentEl.empty();
 		this.contentEl.addClass("psl-view");
-		this.form = new PomodoroForm(this.plugin, this.contentEl.createDiv());
-		await this.form.render();
-
-		// تازه‌سازی خودکار هنگام تغییر ژورنال/کتاب‌ها، بدون مزاحمت برای تایپ کاربر
-		const refresh = debounce(
-			() => {
-				if (this.form && !this.form.hasFocus()) void this.form.render();
-			},
-			800,
-			true
-		);
-		this.registerEvent(this.app.metadataCache.on("changed", refresh));
-		this.registerEvent(this.app.vault.on("delete", refresh));
+		const form = new PomodoroForm(this.plugin, this.contentEl.createDiv());
+		form.attach(this);
+		await form.render();
 	}
 
 	async onClose(): Promise<void> {
 		this.contentEl.empty();
-		this.form = null;
+	}
+}
+
+/** نمای تب جداگانه در ناحیه‌ی اصلی (بدون ساخت یادداشت) */
+export class PomodoroTabView extends PomodoroView {
+	getViewType(): string {
+		return TAB_VIEW_TYPE;
+	}
+
+	async onOpen(): Promise<void> {
+		this.contentEl.empty();
+		this.contentEl.addClass("psl-view", "psl-view-tab");
+		const shell = this.contentEl.createDiv({ cls: "psl-shell" });
+		const form = new PomodoroForm(this.plugin, shell);
+		form.attach(this);
+		await form.render();
 	}
 }
