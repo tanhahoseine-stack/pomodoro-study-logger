@@ -1,7 +1,7 @@
 {
 	"id": "pomodoro-study-logger",
 	"name": "Pomodoro Study Logger",
-	"version": "1.1.0",
+	"version": "1.1.1",
 	"minAppVersion": "1.7.2",
 	"description": "Pomodoro timer + study logger for your daily notes: pick a book, auto page ranges, day navigation, reports, streaks. تایمر پومودورو و ثبت مطالعه در یادداشت روزانه.",
 	"author": "HoseinTanha",

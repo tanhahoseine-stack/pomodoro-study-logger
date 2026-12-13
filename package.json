@@ -1,6 +1,6 @@
 {
 	"name": "pomodoro-study-logger",
-	"version": "1.1.0",
+	"version": "1.1.1",
 	"description": "Pomodoro timer and study logger for Obsidian daily notes / تایمر پومودورو و ثبت مطالعه در یادداشت روزانه‌ی Obsidian",
 	"main": "main.js",
 	"scripts": {

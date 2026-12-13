@@ -1,47 +1,47 @@
 # 🍅 Pomodoro Study Logger
 
-[English](README.en.md) · **فارسی**
+**English** · [فارسی](README.fa.md)
 
-پلاگین Obsidian برای **تایمر پومودورو** و **ثبت مطالعه** در یادداشت روزانه: کتاب را انتخاب کن، صفحه‌ی شروع خودکار پر می‌شود، جلسه را با تایمر بزن و ثبتش کن. گزارش، استمرار و پیشرفت کتاب‌ها خودکار ساخته می‌شود.
+An Obsidian plugin that combines a **Pomodoro timer** with a **study logger** for your daily notes. Pick a book (start page auto-fills), run a session, log it. Reports, streaks and book progress are generated for you.
 
-## امکانات
-- ⏱ **تایمر داخلی**: تمرکز، استراحت کوتاه/بلند، شروع خودکار استراحت، صدا، نمایش در نوار وضعیت، ادامه پس از بستن برنامه
-- ✍️ **ثبت با مدت و ساعت واقعی** + نکته‌ی کوتاه؛ حالت «موضوع آزاد» برای مطالعه‌ی بدون صفحه
-- 📅 **جابه‌جایی بین روزها**: ثبت، مشاهده و حذف برای هر روز
-- 🔄 دکمه‌ی **تازه‌سازی** + تازه‌سازی خودکار
-- 📊 گزارش روز/هفته/ماه/کل، هدف هفتگی و ماهانه، نمودار روند، ساعت‌های پربازده
-- 📚 پیشرفت هر کتاب: درصد، سرعت، تخمین پایان
-- 🔥 استمرار، کاپ، روزهای استراحت، نقشه‌ی گرمایی
-- 🌐 فارسی و انگلیسی، تقویم شمسی/میلادی، طراحی مدرن (روشن/تاریک، موبایل)
+## Features
+- ⏱ **Built-in timer**: focus, short/long breaks, auto-start breaks, sound, status-bar countdown, survives restarts
+- ✍️ **Real duration & start time** per session + short note; **free topic** mode for page-less study
+- 📅 **Day navigation**: log, view and delete entries for any day
+- 🔄 **Refresh** button + automatic refresh
+- 📊 Day/week/month/all-time totals, weekly & monthly goals, trend chart, most productive hours
+- 📚 Per-book progress: percent, pace, estimated finish date
+- 🔥 Streaks, cups, rest days, heatmap
+- 🌐 English & Persian UI, Gregorian/Jalali calendar, modern light/dark/mobile design
 
-## نصب
-**دستی:** فایل‌های `main.js`، `manifest.json` و `styles.css` را (از Releases) در `<Vault>/.obsidian/plugins/pomodoro-study-logger/` بگذار و پلاگین را فعال کن.
-**BRAT:** آدرس مخزن را در BRAT اضافه کن.
+## Install
+**Manual:** copy `main.js`, `manifest.json`, `styles.css` (from Releases) to `<Vault>/.obsidian/plugins/pomodoro-study-logger/` and enable the plugin.
+**BRAT:** add this repository in BRAT.
 
-## ساخت از سورس
+## Build from source
 ```bash
 npm install
 npm test
-npm run build   # خروجی: main.js
+npm run build   # outputs main.js
 ```
 
-## استفاده
-- آیکون 🍅 نوار کناری یا دستور «باز کردن ثبت پومودورو». حالت باز شدن (تب جداگانه/مودال/سایدبار/Code Block) در تنظیمات است.
-- Code Block:
+## Usage
+- Ribbon icon 🍅 or the command "Open Pomodoro logger". Default open mode (separate tab/popup/sidebar/code block) is in settings.
+- Code block:
   ````
   ```pomodoro-logger
-  tab: stats      # اختیاری: log | stats | books | streak | timer
+  tab: stats      # optional: log | stats | books | streak | timer
   ```
   ````
-- دو دستور: «باز کردن پومودورو» و «شروع/توقف تایمر» (قابل اتصال به میانبر).
+- Two commands: "Open Pomodoro" and "Start / pause Pomodoro timer" (bind hotkeys as you like).
 
-## فرمت خط پومودورو
+## Line format
 ```
-- [x] 🍅1 [کتاب:: نام] [از:: 10] [تا:: 25] [مدت:: 25] [ساعت:: 09:30] [نکته:: ...]
+- [x] 🍅1 [book:: Name] [from:: 10] [to:: 25] [dur:: 25] [time:: 09:30] [note:: ...]
 ```
-فیلدهای `مدت`، `ساعت`، `نکته` اختیاری‌اند و خط‌های قدیمی (فقط کتاب/از/تا) همچنان خوانده می‌شوند. قالب در تنظیمات قابل تغییر است.
+`dur`, `time`, `note` are optional; older lines (book/from/to only) are still read. Field labels follow your template (new installs with an English UI get English labels by default).
 
-## انتشار نسخه
-`npm version patch` (یا minor) سپس push کردن تگ؛ GitHub Actions فایل‌های انتشار را می‌سازد.
+## Releasing
+`npm version patch` (or minor), then push the tag; GitHub Actions builds and drafts the release with `main.js`, `manifest.json`, `styles.css`.
 
-مجوز: MIT
+License: MIT
